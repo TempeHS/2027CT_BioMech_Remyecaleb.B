@@ -1,6 +1,5 @@
 // Grove Buzzer on D5 (PWM)
-int maxHeartrate;
-int minHeartrate;
+
 
 void buzz1(int BUZZER_PIN) {
   tone(BUZZER_PIN, 700);
@@ -22,3 +21,4 @@ void buzzing(int BUZZ_NOW, int heartRate, int minHeartrate, int maxHeartrate, in
   }
   Serial.println(heartRate);
 }
+
