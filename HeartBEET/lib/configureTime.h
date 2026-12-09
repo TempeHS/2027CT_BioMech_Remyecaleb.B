@@ -3,52 +3,62 @@
 #include "Arduino_SensorKit.h"
 #include "time.h"
 
-const int ROTATOR_PIN = A1;
-const int TIME_BUTTON_PIN = 4;
-const int TIME_FIELD_COUNT = 6;
-const unsigned long BUTTON_DEBOUNCE_MS = 30;
+void configureTime();
 
-int currentNumber = 0;
+/*
+void startConfigureTime() {
+  static bool previousPressed = false;
+  static bool waitingForSecondPress = false;
+  static unsigned long firstPressTime = 0;
 
-void changeSelectedNumber() {
-  static bool lastReading = false;
-  static bool stablePressed = false;
-  static unsigned long changedAt = 0;
+  bool pressed = digitalRead(4) == LOW; // use LOW if the button uses INPUT_PULLUP
+  bool justPressed = pressed && !previousPressed;
+  previousPressed = pressed;
 
-  bool pressed = digitalRead(TIME_BUTTON_PIN) == HIGH;
-  unsigned long now = millis();
+  if (justPressed) {
+    unsigned long now = millis();
 
-  if (pressed != lastReading) {
-    changedAt = now;
-    lastReading = pressed;
-  }
-
-  if (now - changedAt < BUTTON_DEBOUNCE_MS) {
-    return;
-  }
-
-  if (pressed != stablePressed) {
-    stablePressed = pressed;
-
-    if (stablePressed) {
-      currentNumber = (currentNumber + 1) % TIME_FIELD_COUNT;
+    if (waitingForSecondPress &&
+        now - firstPressTime <= 400) {
+      waitingForSecondPress = false;
+      configureTime();
+      return;
     }
+
+    waitingForSecondPress = true;
+    firstPressTime = now;
+  }
+
+  if (waitingForSecondPress &&
+      millis() - firstPressTime > 400) {
+    waitingForSecondPress = false;
   }
 }
+*/
 
-void highlightSelectedNumber() {
-  if (currentNumber < 0 || currentNumber >= TIME_FIELD_COUNT) {
-    Serial.println("Invalid time field");
-    return;
-  }
+void configureTime() {
+  Serial.println("Enter date (DD/MM/YYYY):");
 
-  // Seconds, minutes, hours, day, month, year.
-  const int columns[] = {12, 6, 0, 8, 5, 0};
-  const int rows[] = {2, 2, 2, 6, 6, 6};
+  while (Serial.available() == 0) {}
+  String date = Serial.readStringUntil('\n');
+  date.trim();
 
-  Oled.clearLine(2);
-  Oled.clearLine(6);
+  rtc.day = date.substring(0, 2).toInt();
+  rtc.month = date.substring(3, 5).toInt();
+  rtc.year = date.substring(6).toInt();
 
-  Oled.setCursor(columns[currentNumber], rows[currentNumber]);
-  Oled.print('*');
+  Serial.println("Enter time (HH:MM:SS):");
+
+  while (Serial.available() == 0) {}
+  String time = Serial.readStringUntil('\n');
+  time.trim();
+
+  rtc.hours = time.substring(0, 2).toInt();
+  rtc.minutes = time.substring(3, 5).toInt();
+  rtc.seconds = time.substring(6, 8).toInt();
+
+  rtc.set(rtc.year, rtc.month, rtc.day,
+          rtc.hours, rtc.minutes, rtc.seconds);
+
+  Serial.println("Time configured.");
 }

@@ -4,6 +4,7 @@
 #include "lib/displayTime.h"
 #include "lib/time.h"
 #include "lib/setupPieces.h"
+#include "lib/configureTime.h"
 
 int maxHeartrate;
 int minHeartrate;
@@ -11,7 +12,6 @@ int minHeartrate;
 void setup() {
   Serial.begin(115200);
   setupPieces();
-
   #if defined(WIRE_HAS_TIMEOUT)
     Wire.setWireTimeout(25000, true);
   #endif
@@ -24,6 +24,13 @@ void setup() {
 void loop() {
   unsigned char heartRate = readHeartrate();
   rtc.update();
+
+  if (digitalRead(4)) {
+    delay(300);
+    if (!digitalRead(4)){
+      configureTime();
+    }
+  }
 
   if (heartRate > maxHeartrate || heartRate < minHeartrate) {
     buzz1(5); // Pin D5
