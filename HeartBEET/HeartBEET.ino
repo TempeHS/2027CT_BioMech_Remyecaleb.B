@@ -4,6 +4,7 @@
 #include "lib/displayTime.h"
 #include "lib/time.h"
 #include "lib/setupPieces.h"
+#include "lib/configureTime.h"
 
 int maxHeartrate;
 int minHeartrate;
@@ -11,7 +12,7 @@ int minHeartrate;
 void setup() {
   Serial.begin(115200);
   setupPieces();
-
+  startConfigureTime();
   #if defined(WIRE_HAS_TIMEOUT)
     Wire.setWireTimeout(25000, true);
   #endif
