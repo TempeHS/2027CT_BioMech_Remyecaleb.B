@@ -5,32 +5,41 @@
 
 void configureTime();
 
+/*
 void startConfigureTime() {
-  if (digitalRead(4) == HIGH) {
-    delay(50);
+  static bool previousPressed = false;
+  static bool waitingForSecondPress = false;
+  static unsigned long firstPressTime = 0;
 
-    while (digitalRead(4) == HIGH) {
-      delay(10);
+  bool pressed = digitalRead(4) == LOW; // use LOW if the button uses INPUT_PULLUP
+  bool justPressed = pressed && !previousPressed;
+  previousPressed = pressed;
+
+  if (justPressed) {
+    unsigned long now = millis();
+
+    if (waitingForSecondPress &&
+        now - firstPressTime <= 400) {
+      waitingForSecondPress = false;
+      configureTime();
+      return;
     }
 
-    delay(50);
+    waitingForSecondPress = true;
+    firstPressTime = now;
+  }
 
-    unsigned long startTime = millis();
-    while (millis() - startTime < 300) {
-      if (digitalRead(4) == HIGH) {
-        configureTime();
-        return;
-      }
-    }
+  if (waitingForSecondPress &&
+      millis() - firstPressTime > 400) {
+    waitingForSecondPress = false;
   }
 }
+*/
 
 void configureTime() {
   Serial.println("Enter date (DD/MM/YYYY):");
 
-  while (Serial.available() == 0) {
-  }
-
+  while (Serial.available() == 0) {}
   String date = Serial.readStringUntil('\n');
   date.trim();
 
@@ -40,13 +49,16 @@ void configureTime() {
 
   Serial.println("Enter time (HH:MM:SS):");
 
-  while (Serial.available() == 0) {
-  }
-
+  while (Serial.available() == 0) {}
   String time = Serial.readStringUntil('\n');
   time.trim();
 
   rtc.hours = time.substring(0, 2).toInt();
   rtc.minutes = time.substring(3, 5).toInt();
   rtc.seconds = time.substring(6, 8).toInt();
+
+  rtc.set(rtc.year, rtc.month, rtc.day,
+          rtc.hours, rtc.minutes, rtc.seconds);
+
+  Serial.println("Time configured.");
 }
