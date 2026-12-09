@@ -3,52 +3,47 @@
 #include "Arduino_SensorKit.h"
 #include "time.h"
 
-const int ROTATOR_PIN = A1;
-const int TIME_BUTTON_PIN = 4;
-const int TIME_FIELD_COUNT = 6;
-const unsigned long BUTTON_DEBOUNCE_MS = 30;
+void startConfigureTime() {
+  if (digitalRead(4) == HIGH) {
+    delay(50);
 
-int currentNumber = 0;
+    while (digitalRead(4) == HIGH) {
+      delay(10);
+    }
+    delay(50);
 
-void changeSelectedNumber() {
-  static bool lastReading = false;
-  static bool stablePressed = false;
-  static unsigned long changedAt = 0;
-
-  bool pressed = digitalRead(TIME_BUTTON_PIN) == HIGH;
-  unsigned long now = millis();
-
-  if (pressed != lastReading) {
-    changedAt = now;
-    lastReading = pressed;
-  }
-
-  if (now - changedAt < BUTTON_DEBOUNCE_MS) {
-    return;
-  }
-
-  if (pressed != stablePressed) {
-    stablePressed = pressed;
-
-    if (stablePressed) {
-      currentNumber = (currentNumber + 1) % TIME_FIELD_COUNT;
+    unsigned long startTime = millis();
+    while (millis() - startTime < 300) {
+      if (digitalRead(4) == HIGH) {
+        return configureTime();
+      }
     }
   }
+  return;
 }
 
-void highlightSelectedNumber() {
-  if (currentNumber < 0 || currentNumber >= TIME_FIELD_COUNT) {
-    Serial.println("Invalid time field");
-    return;
+void configureTime() {
+  Serial.println("Enter date (DD/MM/YYYY):");
+
+  while (Serial.available() == 0) {
   }
 
-  // Seconds, minutes, hours, day, month, year.
-  const int columns[] = {12, 6, 0, 8, 5, 0};
-  const int rows[] = {2, 2, 2, 6, 6, 6};
+  String date = Serial.readStringUntil('\n');
+  date.trim();
 
-  Oled.clearLine(2);
-  Oled.clearLine(6);
+  rtc.day = date[0, 1];
+  rtc.month = date[3, 4];
+  rtc.year = date[6, 7, 8, 9];
 
-  Oled.setCursor(columns[currentNumber], rows[currentNumber]);
-  Oled.print('*');
+  Serial.println("Enter time (HH:MM:SS):");
+
+  while (Serial.available() == 0) {
+  }
+
+  String time = Serial.readStringUntil('\n');
+  time.trim();
+
+  rtc.hours = time[0, 1];
+  rtc.minutes = time[3, 4];
+  rtc.seconds = time[6, 7];
 }
