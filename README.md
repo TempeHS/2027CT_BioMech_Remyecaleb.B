@@ -24,3 +24,6 @@ I need a monitor that can sense what is going wrong with my body and alert me so
 - OLED Screen
 - Buttons
 - Buzzer
+
+# 5 Prototype
+![](/prototype.png)
