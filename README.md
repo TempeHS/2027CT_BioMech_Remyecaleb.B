@@ -26,4 +26,4 @@ I need a monitor that can sense what is going wrong with my body and alert me so
 - Buzzer
 
 # 5 Prototype
-![](/prototype.png)
+![](/prototype.jpg)
